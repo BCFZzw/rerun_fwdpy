@@ -19,7 +19,7 @@ def window_LD_stats(zarr_path, pos_start = None, pos_end = None, panel_file = No
     #ac = genotype.count_alleles()
     ### calculated out of the defined pos_start and pos_end window
     #pi = allel.sequence_diversity(pos_array, ac, start = pos_start, stop = pos_end)
-    return D2_pw, Dz_pw, D_pw, pi2_pw
+    return D2_pw, Dz_pw, pi2_pw, D_pw
 
 
 
