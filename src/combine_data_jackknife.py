@@ -5,10 +5,10 @@ import pandas as pd
 
 def read_filtered(np_save_path, chromosome):
     LD_dict = np.load(np_save_path, allow_pickle = True)
-    Dz_pw = LD_dict.item().get("Dz_pw_subset")
-    D2_pw = LD_dict.item().get("D2_pw_subset")
-    pi2_pw = LD_dict.item().get("pi2_pw_subset")
-    D_pw = LD_dict.item().get("D_pw_subset")
+    Dz_pw = LD_dict.item().get("Dz_pw")
+    D2_pw = LD_dict.item().get("D2_pw")
+    pi2_pw = LD_dict.item().get("pi2_pw")
+    D_pw = LD_dict.item().get("D_pw")
     pair_count = LD_dict.item().get("pair_count")
     windows = LD_dict.item().get("windows")
     df = pd.DataFrame({"window_start": [window[0] for window in windows],
@@ -93,22 +93,20 @@ def sort_jackknife_cols(jackknife_df, default_cols: list):
 
 #def jackknife_quantile(jackknife_df)
 
-population_path="/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/output/"
-jackknife_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/jackknife_output"
-output_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/jackknife_script/jackknife_combined"
-callable_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/blacklist/LD_windows.callable_overlap.merged.bed"
-gene_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/gene_regions/LD_windows.gene_region.merged.bed"
+population_path="/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/output_deCODE"
+jackknife_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/jackknife_output_deCODE"
+output_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/simulation_review/src/jackknife_combined_deCODE"
+callable_path = "/home/alouette/projects/ctb-sgravel/alouette/CAAPA2_data/script/scanning_windows_deCODE_allchr.callable.gene.bed"
+#gene_path = "/home/alouette/projects/ctb-sgravel/alouette/Dz_sweep_final/gene_regions/LD_windows.gene_region.merged.bed"
 
 
 populations = ["AFR", "AMR", "EAS", "EUR", "SAS"]
 pop_df_list = []
 default_cols = ['chr', 'window_start', 'window_end', 'window_size', 'D2', 'Dz', 'D', 'pi2', 'sigD2', 'sigDz', 'std_jk_sigD2', 'std_jk_sigDz', 'callable', 'genes', 'population']
 float_cols = ['D2', 'Dz', 'D', 'pi2', 'sigD2', 'sigDz', 'std_jk_sigD2', 'std_jk_sigDz']
-#callable_df = pd.read_csv(callable_path, sep = "\t")
 merge_df_list =[]
 
-callable_df = pd.read_csv(callable_path, sep = "\t")
-gene_df = pd.read_csv(gene_path, sep = "\t")
+callable_df = pd.read_csv(callable_path, sep = "\t", names = ["chr", "window_start", "window_end", "callable", "genes"])
     
 ### read populations, jacknife need to be added per each chromosome (avoid listing all the subpops)
 for superpop in populations:
@@ -133,8 +131,7 @@ for superpop in populations:
     pop_df["std_jk_sigD2"] = jackknife_std(pop_df, "sigD2_jk")
     pop_df["std_jk_sigDz"] = jackknife_std(pop_df, "sigDz_jk")
     ### add callable and gene columns
-    pop_df = pop_df.merge(callable_df, on = ["chr", "window_start", "window_end"], how = "outer")
-    pop_df = pop_df.merge(gene_df, on = ["chr", "window_start", "window_end"], how = "outer")
+    pop_df = pop_df.merge(callable_df, on = ["chr", "window_start", "window_end"], how = "left")
     pop_df["callable"] = pop_df["callable"].fillna(0)
     pop_df["callable"] = pop_df["callable"].astype(int)
     ### Sort by chromosomes
@@ -148,7 +145,13 @@ for superpop in populations:
     pop_df_list.append(pop_df)
 
 
+
 ### Save
 for superpop, superpop_df in zip(populations, pop_df_list):
-    superpop_df.to_csv(os.path.join(output_path, superpop + "_LD.jackknife_combined_full.tsv.gz"), sep = "\t", index = False)
-    superpop_df[default_cols].to_csv(os.path.join(output_path, superpop + "_LD.jackknife_combined.tsv"), float_format = '%.3f', sep = "\t", index = False)
+    #superpop_df.to_csv(os.path.join(output_path, superpop + "_LD.jackknife_combined_full.tsv.gz"), sep = "\t", index = False)
+    superpop_df[default_cols].to_csv(os.path.join(output_path, superpop + "_LD_deCODE.jackknife_combined.tsv.gz"), float_format = '%.3f', sep = "\t", index = False)
+
+### all superpop concatenated
+entire_list = [superpop_df[default_cols] for superpop_df in pop_df_list]
+entire_df = pd.concat(entire_list, axis = 0)
+entire_df.to_csv(os.path.join(output_path,  "combined_pop_LD_deCODE.jackknife_std.tsv.gz"), float_format = '%.3f', sep = "\t", index = False)
