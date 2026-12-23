@@ -78,6 +78,6 @@ def record_moments_LD_jackknife(zarr_path, window_list, threshold = 0, panel_fil
     
 
     LD_filtered_dict = {"D2_pw": D2_filter_list, "Dz_pw": Dz_filter_list, 
-    "D_pw": D_filter_list, "pi2_pw": pi2_filter_list, jackknife_pop: jackknife_pop, "pair_count": pair_count_filter_list, "windows": window_list}
+    "D_pw": D_filter_list, "pi2_pw": pi2_filter_list, "jackknife_pop": jackknife_pop, "pair_count": pair_count_filter_list, "windows": window_list}
 
     return LD_filtered_dict
